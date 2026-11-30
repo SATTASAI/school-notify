@@ -251,3 +251,12 @@ body.admin-console .nrow-chev{width:8px;height:8px;border:solid var(--ios-label3
 body.admin-console .nrow-day{margin:18px 0 2px;font-size:13px;font-weight:600;color:var(--ios-label2);letter-spacing:0}
 body.admin-console .nrow-day:first-child{margin-top:4px}
 @media(max-width:700px){body.admin-console .ov-stats strong{font-size:22px}body.admin-console .ov-stats span{font-size:11px}}
+/* สวิตช์ ข้อความ | ข้อเสนอแนะ ใต้ชื่อห้อง (แอดมินในแอประบบโรงเรียน): หน้าที่เลือก = โทนเดียวกับห้องแชท · หน้าที่ไม่ได้เลือก = เข้มขึ้น */
+html body.user-chat .pane-switch{display:flex;gap:2px;margin:6px auto 0;padding:2px;width:230px;max-width:100%;box-sizing:border-box;border-radius:10px;background:rgba(118,118,128,.28)}
+html body.user-chat .pane-switch[hidden]{display:none}
+html body.user-chat .pane-switch button{position:relative;flex:1;border:0;border-radius:8px;padding:5px 8px;font:inherit;font-size:12.5px;font-weight:600;line-height:1.3;white-space:nowrap;color:rgba(60,60,67,.85);background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s var(--ios-ease),color .2s var(--ios-ease)}
+html body.user-chat .pane-switch button[aria-selected=true]{background:var(--room-canvas,#f2f2f7);color:var(--room-ink,#1c1c1e);box-shadow:0 1px 3px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)}
+html body.user-chat .pane-switch .ps-dot{position:absolute;top:3px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 1.5px var(--ios-bar,#fff)}
+html body.user-chat .pane-switch .ps-dot[hidden]{display:none}
+html body.user-chat[data-theme=dark] .pane-switch{background:rgba(118,118,128,.36)}
+html body.user-chat[data-theme=dark] .pane-switch button{color:rgba(235,235,245,.7)}

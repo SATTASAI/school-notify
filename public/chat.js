@@ -9,11 +9,35 @@ function notifySchool(type){if(embedded)window.parent.postMessage({type},schoolO
 if(embedded){
   document.body.classList.add('embedded-chat');
   window.addEventListener('message',event=>{
-    if(event.origin!==schoolOrigin || event.source!==window.parent || event.data?.type!=='school-chat-visibility')return;
+    if(event.origin!==schoolOrigin || event.source!==window.parent)return;
+    if(event.data?.type==='school-chat-tabs'){paneSwitch(event.data);return;}
+    if(event.data?.type!=='school-chat-visibility')return;
     embeddedVisible=event.data.visible===true;
     if(!embeddedVisible){saveDraft();$('draft').blur();}
     else if(active){load();refreshUI();}
   });
+}
+// สวิตช์ ข้อความ | ข้อเสนอแนะ ใต้ชื่อห้อง (เฉพาะแอดมินของระบบโรงเรียน — ระบบโรงเรียนส่ง school-chat-tabs มาเปิดใช้)
+// กดสวิตช์ → แจ้งระบบโรงเรียน (school-chat-pane) ให้สลับหน้า · ส่งตำแหน่งขอบล่างหัวห้อง (school-chat-header) ให้วางหน้าข้อเสนอแนะต่อจากหัวห้อง
+function paneSwitch(data){
+  const box=$('paneSwitch');if(!box)return;
+  box.hidden=data.enabled!==true;
+  for(const b of box.querySelectorAll('[data-pane]')){
+    b.setAttribute('aria-selected',String(b.dataset.pane===data.pane));
+    b.querySelector('.ps-dot').hidden=!(b.dataset.pane==='chat'?data.chatDot:data.feedbackDot);
+  }
+  reportHeader();
+}
+function reportHeader(){
+  if(!embedded)return;
+  const header=document.querySelector('.thread-header');
+  if(header)window.parent.postMessage({type:'school-chat-header',bottom:Math.round(header.getBoundingClientRect().bottom)},schoolOrigin);
+}
+if(embedded){
+  document.getElementById('paneSwitch')?.addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b)window.parent.postMessage({type:'school-chat-pane',pane:b.dataset.pane},schoolOrigin);});
+  const header=document.querySelector('.thread-header');
+  if(header&&typeof ResizeObserver==='function')new ResizeObserver(reportHeader).observe(header);
+  window.addEventListener('resize',reportHeader);
 }
 let token = admin ? sessionStorage.getItem('notifyToken') || '' : '';
 let ref = '', rooms = [], messages = [], before = null, more = false, busy = false, active = false, pendingId = null, loading = false;

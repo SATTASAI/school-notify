@@ -50,6 +50,16 @@ await new Promise(resolve=>frame.w.requestAnimationFrame(resolve));
 const timeline=frame.$('timeline');Object.defineProperties(timeline,{scrollHeight:{value:1000},clientHeight:{value:450}});
 draft(frame,'เก็บข้อความร่างเมื่อย่อแชท');timeline.scrollTop=123;frame.signal(false);const beforeRequests=frame.requests;await frame.timers.find(t=>t.ms===15000).fn();assert.equal(frame.requests,beforeRequests,'hidden chat must stop polling');assert.equal(frame.$('draft').value,'เก็บข้อความร่างเมื่อย่อแชท');
 frame.signal(true);await until(()=>!frame.w.__chatTesting().loading);assert.equal(frame.$('draft').value,'เก็บข้อความร่างเมื่อย่อแชท');assert.equal(timeline.scrollTop,123);assert(frame.w.location.search.includes('embedded=1'));
+// Admin pane switch (ข้อความ | ข้อเสนอแนะ) under the room title: hidden until the school system enables it; taps go to the parent.
+{const sw=frame.$('paneSwitch');assert(sw.hidden,'switch hidden by default');
+ const tabs=data=>frame.w.dispatchEvent(new frame.w.MessageEvent('message',{origin:'https://system.banpadengschool.ac.th',source:frame.parent,data:{type:'school-chat-tabs',...data}}));
+ frame.w.dispatchEvent(new frame.w.MessageEvent('message',{origin:'https://evil.test',source:frame.parent,data:{type:'school-chat-tabs',enabled:true}}));assert(sw.hidden,'other origins cannot enable the switch');
+ tabs({enabled:true,pane:'feedback',chatDot:false,feedbackDot:true});assert(!sw.hidden);
+ const [chatTab,feedbackTab]=sw.querySelectorAll('[data-pane]');assert.equal(feedbackTab.getAttribute('aria-selected'),'true');assert.equal(chatTab.getAttribute('aria-selected'),'false');
+ assert(chatTab.querySelector('.ps-dot').hidden);assert(!feedbackTab.querySelector('.ps-dot').hidden);
+ assert(frame.posted.some(p=>p.data.type==='school-chat-header'),'reports header bottom for the feedback pane');
+ chatTab.click();assert(frame.posted.some(p=>p.data.type==='school-chat-pane'&&p.data.pane==='chat'&&p.origin==='https://system.banpadengschool.ac.th'));
+ tabs({enabled:false});assert(sw.hidden);}
 // Renewal links are tappable only for official school system messages; HTML stays text.
 const renewal='https://selfservice.ksp.or.th/';
 const bodyNode=user.w.document.createElement('div');
