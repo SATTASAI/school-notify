@@ -23,7 +23,7 @@ function clickDestination(data, action) {
   if (!picked) return fallback.href;
   try {
     const target = new URL(picked, self.location.origin);
-    const schoolWork = target.origin === 'https://system.banpadengschool.ac.th' ||
+    const schoolWork = ['https://system.banpadengschool.ac.th', 'https://office.banpadengschool.ac.th'].includes(target.origin) ||
       (target.origin === 'https://activity.banpadengschool.ac.th' && target.pathname === '/' && /^#\/album\/\d+$/.test(target.hash));
     if (!['http:', 'https:'].includes(target.protocol) || (!action && !schoolWork)) return fallback.href;
     return target.origin === self.location.origin ? target.href
