@@ -2,14 +2,17 @@ let roomRead=null;
 const $ = id => document.getElementById(id);
 const admin = document.body.dataset.admin === 'true';
 const qs = new URLSearchParams(location.search);
-const schoolOrigin = 'https://system.banpadengschool.ac.th';
+// ระบบโรงเรียนที่ฝังห้องข้อความได้: system (Portal) และ office (ระบบบริหารโรงเรียนที่ย้ายไปโดเมนใหม่)
+const schoolOrigins = ['https://system.banpadengschool.ac.th','https://office.banpadengschool.ac.th'];
+// ส่งให้ทุกโดเมนที่อนุญาต — เบราว์เซอร์ส่งถึงเฉพาะโดเมนที่ตรงกับหน้าที่ฝังอยู่จริง ที่ไม่ตรงจะถูกทิ้งเงียบ ๆ
+function postSchool(data){if(window.parent!==window)for(const o of schoolOrigins)window.parent.postMessage(data,o);}
 const embedded = !admin && qs.get('embedded') === '1' && window.parent !== window;
 let embeddedVisible = !embedded;
-function notifySchool(type){if(embedded)window.parent.postMessage({type},schoolOrigin);}
+function notifySchool(type){if(embedded)postSchool({type});}
 if(embedded){
   document.body.classList.add('embedded-chat');
   window.addEventListener('message',event=>{
-    if(event.origin!==schoolOrigin || event.source!==window.parent)return;
+    if(!schoolOrigins.includes(event.origin) || event.source!==window.parent)return;
     if(event.data?.type==='school-chat-tabs'){paneSwitch(event.data);return;}
     if(event.data?.type!=='school-chat-visibility')return;
     embeddedVisible=event.data.visible===true;
@@ -31,10 +34,10 @@ function paneSwitch(data){
 function reportHeader(){
   if(!embedded)return;
   const header=document.querySelector('.thread-header');
-  if(header)window.parent.postMessage({type:'school-chat-header',bottom:Math.round(header.getBoundingClientRect().bottom)},schoolOrigin);
+  if(header)postSchool({type:'school-chat-header',bottom:Math.round(header.getBoundingClientRect().bottom)});
 }
 if(embedded){
-  document.getElementById('paneSwitch')?.addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b)window.parent.postMessage({type:'school-chat-pane',pane:b.dataset.pane},schoolOrigin);});
+  document.getElementById('paneSwitch')?.addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b)postSchool({type:'school-chat-pane',pane:b.dataset.pane});});
   const header=document.querySelector('.thread-header');
   if(header&&typeof ResizeObserver==='function')new ResizeObserver(reportHeader).observe(header);
   window.addEventListener('resize',reportHeader);

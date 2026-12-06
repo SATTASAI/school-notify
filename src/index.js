@@ -220,7 +220,7 @@ async function processBatch(env, id) {
 
   if (results.length) {
     const vapid = await getVapid(env);
-    const workUrl = (n.source === 'system' && n.url?.startsWith('https://system.banpadengschool.ac.th/')) ||
+    const workUrl = (n.source === 'system' && /^https:\/\/(system|office)\.banpadengschool\.ac\.th\//.test(n.url || '')) ||
       (n.source === 'bpdactivity-album' && /^https:\/\/activity\.banpadengschool\.ac\.th\/#\/album\/\d+$/.test(n.url || '')) ? n.url : undefined;
     const payload = JSON.stringify({ title: n.title, body: n.body, url: 'https://notify.banpadengschool.ac.th/?chat=1&message=' + n.id, workUrl, tag: `n${n.id}`, id: n.id, actions: n.actions ? JSON.parse(n.actions) : undefined });
     const statuses = await Promise.all(results.map((r) => sendPush(r, payload, vapid, subject(env)).catch(() => 0)));
