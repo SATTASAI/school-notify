@@ -1,6 +1,6 @@
 import {queueWelcome} from './welcome.js';
 import {adminReports} from './admin-reports.js';
-import {handleNotifyPasskeys,passkeyAdminSession} from './passkeys.js';
+import { handlePortalSso, portalAdminSession, portalLogout } from './portal-auth.js';
 import { chatRoute } from './chat.js';
 import { generateVapidKeys, sendPush, b64uEncode, b64uDecode } from './webpush.js';
 
@@ -43,7 +43,8 @@ function safeEqual(a, b) {
 
 async function isAuthorized(req, env) {
   const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  return safeEqual(token, env.API_KEY) || safeEqual(token, env.ADMIN_PASSWORD) || await passkeyAdminSession(req,env);
+  // ระบบอื่นเรียกด้วย API_KEY · แอดมินเข้าผ่าน portal เท่านั้น (ไม่มีรหัสผ่านแอดมิน/passkey ของตัวเองแล้ว)
+  return safeEqual(token, env.API_KEY) || await portalAdminSession(req, env);
 }
 
 // เก็บเป็นชุดแบบ ",a,b," เพื่อค้นด้วย LIKE ได้
@@ -375,7 +376,10 @@ export default {
 
     try {
       if (p === '/api/ui-version' && m === 'GET') return new Response(JSON.stringify({version: env.UI_VERSION?.id || ''}), {headers: {'content-type':'application/json', 'cache-control':'no-store'}});
-      if(p.startsWith('/api/passkeys'))return await handleNotifyPasskeys(req,env,safeEqual);
+      if (p === '/sso' && m === 'GET') return await handlePortalSso(req, env);
+      if (p === '/api/portal-logout' && m === 'POST') return await portalLogout(req, env);
+      // Face ID/passkey ของแอดมินย้ายไปใช้ที่ portal แล้ว
+      if (p.startsWith('/api/passkeys')) return json({ error: 'เข้าสู่ระบบผ่าน portal ที่ system.banpadengschool.ac.th เท่านั้น' }, 410);
       const chat = await chatRoute(req, env, ctx, { verifyLinkToken, hmac, authorized: await isAuthorized(req, env), createNotification });
       if (chat) return chat;
       if (p === '/manifest.webmanifest') return manifest(url);

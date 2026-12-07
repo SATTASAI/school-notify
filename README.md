@@ -17,7 +17,7 @@
 2. Deploy โดยเชื่อม repo กับ Cloudflare Workers Builds หรือรัน `npx wrangler deploy`
 3. ตั้ง Secrets 2 ตัว (Workers → school-notify → Settings → Variables and Secrets)
    - `API_KEY`: คีย์ยาวๆ สุ่มขึ้นมา ให้ระบบอื่นใช้เรียก API
-   - `ADMIN_PASSWORD`: รหัสผ่านเข้าหน้า `/admin`
+   - (ไม่ใช้ `ADMIN_PASSWORD` แล้ว) หน้า `/admin` เข้าผ่าน portal `system.banpadengschool.ac.th` เฉพาะผู้ดูแลระบบ — ต้องมี D1 binding `REGISTRY_DB` = `banpadeng_school_db`
 4. โดเมน `notify.banpadengschool.ac.th` ตั้งไว้ใน `wrangler.jsonc` แล้ว
 5. VAPID key ไม่ต้องตั้งเอง ระบบสร้างให้ครั้งแรกและเก็บไว้ในตาราง `settings` (ห้ามลบ ถ้าลบ เครื่องที่สมัครไว้ทั้งหมดต้องสมัครใหม่)
 
@@ -119,7 +119,7 @@ npm test   # ตรวจการเข้ารหัส aes128gcm และ�
 
 ## Face ID / Passkey — Patch 1.2
 
-เข้าสู่ระบบด้วยรหัสผ่านเดิม แล้วเปิด **ตั้งค่า Passkey** เพื่อเพิ่มอุปกรณ์ ครั้งต่อไปกด **Face ID / Passkey** ได้ รหัสผ่านเดิมยังใช้สำรองได้ บัญชีแอดมินแยกจากบัญชีโรงเรียน และหมุน ADMIN_PASSWORD จะยกเลิก Passkey/session แอดมินเดิม
+แอดมินเข้าผ่าน portal เท่านั้น (7 ธ.ค. 2569): กดไอคอน School Notify ใน portal (ใช้ Face ID/Passkey ของ portal) → `/sso` ได้ session ที่ผูก session portal · ออกจาก portal = ออกจาก notify · รหัสผ่านแอดมินและ Passkey เดิมของ notify ใช้ไม่ได้แล้ว
 
 รัน `npm ci` ก่อนทดสอบ/build ตาราง Passkey สร้างแบบ additive ในคำขอแรก ใช้ HTTPS; ไม่มีการเก็บภาพใบหน้า ลายนิ้วมือ หรือ private key
 

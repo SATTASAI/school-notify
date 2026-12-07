@@ -10,17 +10,19 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/index.html", "/api/*", "/internal/*", "/manifest.webmanifest"]
+    "run_worker_first": ["/", "/index.html", "/sso", "/api/*", "/internal/*", "/manifest.webmanifest"]
   },
   "observability": { "enabled": true },
   // ส่งงานที่ตั้งเวลาไว้ + ต่องานค้าง ทุก 1 นาที
   "triggers": { "crons": ["* * * * *"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "school-notify-db", "database_id": "c7531f5c-a73f-4cf5-b76b-80b5ca8ceed7" }
+    { "binding": "DB", "database_name": "school-notify-db", "database_id": "c7531f5c-a73f-4cf5-b76b-80b5ca8ceed7" },
+    // ฐานกลางของโรงเรียน: แอดมินเข้าผ่าน portal (notify_sso_codes, sso_code_parents, auth_sessions, users)
+    { "binding": "REGISTRY_DB", "database_name": "banpadeng_school_db", "database_id": "870fa9ec-122f-4161-a1ca-cc9979dcfa30" }
   ],
   // เรียกตัวเองเพื่อส่งเป็นรอบ ๆ ละ 40 เครื่อง (ไม่ชนเพดาน subrequest)
   "services": [{ "binding": "SELF", "service": "school-notify" }],
-  // Secrets (ตั้งใน Cloudflare): API_KEY = ให้ระบบอื่นเรียก API, ADMIN_PASSWORD = รหัสเข้าหน้า /admin
+  // Secrets (ตั้งใน Cloudflare): API_KEY = ให้ระบบอื่นเรียก API · หน้า /admin เข้าผ่าน portal เท่านั้น (ADMIN_PASSWORD ไม่ใช้แล้ว)
   "vars": { "VAPID_SUBJECT": "https://notify.banpadengschool.ac.th" },
   "routes": [{ "pattern": "notify.banpadengschool.ac.th", "custom_domain": true }]
 }

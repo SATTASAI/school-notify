@@ -10,7 +10,7 @@ async function ui(file,url,admin=false,mobile=false,embedded=false){
  w.matchMedia=q=>({matches:q.includes('max-width')?mobile:false});w.HTMLElement.prototype.scrollIntoView=function(){};
  w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};
  let resize;w.visualViewport={height:844,addEventListener(type,fn){resize=fn;}};
- if(admin)w.sessionStorage.setItem('notifyToken','test-admin');let cookie='',fail=false,hold=false,release;
+ if(admin)w.sessionStorage.setItem('notifyToken','test-only-secret');let cookie='',fail=false,hold=false,release;
  const requestIds=[];
  w.fetch=async(path,opts={})=>{
   requests++;if(path==='/api/chat/read')readRequests++;

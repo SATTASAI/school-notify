@@ -5,7 +5,7 @@ const {db,env,token}=await fixture();
 const jobs=[];
 const ctx={waitUntil(p){jobs.push(p);}};
 async function request(path, {method='GET',body,cookie,admin=false,origin}={}) {
-  const headers={'content-type':'application/json'};if(cookie)headers.cookie=cookie;if(admin)headers.authorization='Bearer test-admin';if(origin)headers.origin=origin;
+  const headers={'content-type':'application/json'};if(cookie)headers.cookie=cookie;if(admin)headers.authorization='Bearer test-only-secret';if(origin)headers.origin=origin;
   const response=await worker.fetch(new Request('https://notify.test'+path,{method,headers,...(body?{body:JSON.stringify(body)}:{})}),env,ctx);
   return {response,data:await response.json()};
 }

@@ -4,7 +4,7 @@ import { fixture } from './chat-fixture.mjs';
 const {db,env,token}=await fixture();
 const ctx={waitUntil(){}};
 async function request(path,{method='GET',body,cookie,admin=false}={}){
-  const headers={'content-type':'application/json'};if(cookie)headers.cookie=cookie;if(admin)headers.authorization='Bearer test-admin';
+  const headers={'content-type':'application/json'};if(cookie)headers.cookie=cookie;if(admin)headers.authorization='Bearer test-only-secret';
   const response=await worker.fetch(new Request('https://notify.test'+path,{method,headers,...(body?{body:JSON.stringify(body)}:{})}),env,ctx);
   return {response,data:await response.json()};
 }

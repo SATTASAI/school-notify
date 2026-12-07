@@ -231,7 +231,7 @@ let readTimer;
 $('timeline').onscroll=()=>{if(nearBottom()){$('newMessages').classList.add('hidden');clearTimeout(readTimer);readTimer=setTimeout(()=>markRead().catch(()=>{}),300);}};
 if($('back'))$('back').onclick=()=>{$('messenger').classList.remove('room-open');if(admin)loadRooms().catch(()=>{});};
 $('openRoom')?.addEventListener('click',()=>{$('messenger').classList.add('room-open');markRead().catch(()=>{});});
-$('logout').onclick=async()=>{if(admin){const t=sessionStorage.getItem('notifyToken')||'';if(t.startsWith('pk_'))await fetch('/api/passkeys/logout',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:'{}'}).catch(()=>{});sessionStorage.removeItem('notifyToken');location.href='/admin';}else{await fetch('/api/chat/logout',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});location.href='/';}};
+$('logout').onclick=async()=>{if(admin){const t=sessionStorage.getItem('notifyToken')||'';await fetch('/api/portal-logout',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:'{}'}).catch(()=>{});sessionStorage.removeItem('notifyToken');location.href='https://system.banpadengschool.ac.th/logout.html';}else{await fetch('/api/chat/logout',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});location.href='/';}};
 $('search')?.addEventListener('input',renderRooms);
 if(admin){
  document.querySelector('[data-admin-route=messages]')?.addEventListener('click',e=>{e.preventDefault();$('messenger').classList.remove('room-open');loadRooms().catch(error=>state(error.message,true));});

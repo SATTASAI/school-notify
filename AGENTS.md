@@ -5,7 +5,7 @@
 ## ข้อมูลระบบ
 
 - Cloudflare Worker `school-notify` (`main: src/worker.js`) + `public/` · cron ทุกนาที (ส่งคิว/ตั้งเวลา)
-- D1 `DB` = `school-notify-db` (ฐานของตัวเอง ไม่ใช่ฐานกลาง)
+- D1 `DB` = `school-notify-db` (ฐานของตัวเอง ไม่ใช่ฐานกลาง) · `REGISTRY_DB` = ฐานกลาง `banpadeng_school_db` (อ่าน users/auth_sessions, แลกรหัส `notify_sso_codes`/`sso_code_parents` เท่านั้น)
 - service binding `SELF` (ส่งต่อรอบละ 40 เครื่อง) · มี entrypoint `ActivityNotifications` ให้ bpdactivity เรียก
 - Web Push เข้ารหัสด้วย WebCrypto เอง ไม่ใช้ library push
 
@@ -53,6 +53,8 @@ scripts/test-*.mjs → test
 - `sw.js` เปลี่ยนแล้วต้องคำนึงถึง cache/เวอร์ชัน (`UI_VERSION`) ไม่ให้เครื่องเก่าค้าง
 - ห้องข้อความที่ฝังในแอประบบโรงเรียน: แอดมินมีสวิตช์ ข้อความ | ข้อเสนอแนะ ใต้ชื่อห้อง (`#paneSwitch`) เปิดใช้เมื่อระบบโรงเรียนส่ง `school-chat-tabs` · หน้าที่เลือกใช้โทนเดียวกับห้องแชท หน้าที่ไม่ได้เลือกเข้มขึ้น · จุดแดงที่มุมเมื่อมีของใหม่ · หน้าข้อเสนอแนะแสดงโดยระบบโรงเรียน (คำสั่งผู้ใช้ 30 พ.ย. 2569)
 
+- แอดมินเข้าผ่าน portal เท่านั้น (คำสั่งผู้ใช้ 7 ธ.ค. 2569, `src/portal-auth.js`): ไม่มีหน้าล็อกอิน/รหัสผ่านแอดมิน/passkey ของตัวเอง · portal `/api/notify-sso` (เฉพาะ superadmin/executive) → `/sso` ได้ token `ps_…` ผูก session portal · ทุกคำขอตรวจ session portal + สิทธิ์ผู้ดูแล · ออกจากระบบ = ไป `system…/logout.html` ออกทุกระบบ
+
 ## ข้อตกลงการเขียนโค้ด
 
 - เวลาและวันที่อิงเวลาไทย `Asia/Bangkok` (UTC+7) ทุกจุด ทั้งการคำนวณวัน ตัดรอบ และ cron; แสดงปีเป็น พ.ศ. แต่เก็บเป็น ISO/ค.ศ.
@@ -65,7 +67,7 @@ scripts/test-*.mjs → test
 
 ## ความปลอดภัยและ secrets
 
-- secret: `API_KEY` (ให้ระบบอื่นเรียก), `ADMIN_PASSWORD` — ห้ามใส่ในโค้ดหรือ log
+- secret: `API_KEY` (ให้ระบบอื่นเรียก) — ห้ามใส่ในโค้ดหรือ log · `ADMIN_PASSWORD` ไม่ใช้แล้ว
 - ห้ามคืนข้อมูล subscription/endpoint ของผู้ใช้ผ่าน API สาธารณะ
 - ห้าม commit secret, token, รหัสผ่าน, `.env`, `.dev.vars`, ไฟล์สำรองฐานข้อมูล หรือข้อมูลนักเรียน/บุคลากรจริงลง Git
 - secret ตั้งผ่าน Cloudflare dashboard หรือ `wrangler secret put` เท่านั้น (`keep_vars: true` ทำให้ค่าที่ตั้งใน dashboard ไม่ถูกทับ)

@@ -13,7 +13,7 @@ export async function fixture() {
       async run(){const r=db.prepare(sql).run(...args);return {meta:{changes:Number(r.changes),last_row_id:Number(r.lastInsertRowid)}};},
     };return wrapper;
   };
-  const env={API_KEY:'test-only-secret',ADMIN_PASSWORD:'test-admin',DB:{prepare,async batch(stmts){return Promise.all(stmts.map(s=>s.run()));}}};
+  const env={API_KEY:'test-only-secret',DB:{prepare,async batch(stmts){return Promise.all(stmts.map(s=>s.run()));}}};
   const token=(ref='u:1',role='teacher',exp=Date.now()+3600000)=>{
     const body=Buffer.from(JSON.stringify({ref,role,label:ref==='u:1'?'ครูป่าเด็ง':'ผู้ใช้ '+ref,exp})).toString('base64url');
     return body+'.'+createHmac('sha256',env.API_KEY).update(body).digest('base64url');

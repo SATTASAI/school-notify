@@ -10,7 +10,7 @@ const welcome=db.prepare('SELECT * FROM notifications').get();assert.equal(welco
 assert.deepEqual(db.prepare('SELECT subscription_id FROM deliveries').all().map(r=>r.subscription_id),[2]);
 // An old scheduled message becomes due after a new device joined: only devices connected at send time qualify.
 db.exec('DELETE FROM deliveries;DELETE FROM notifications');
-const old=await worker.fetch(new Request('https://notify.test/api/notifications',{method:'POST',headers:{authorization:'Bearer test-admin','content-type':'application/json'},body:JSON.stringify({title:'ข้อความเดิม',roles:['teacher'],sendAt:t-1000})}),env,{waitUntil(p){p.catch(()=>{});}});
+const old=await worker.fetch(new Request('https://notify.test/api/notifications',{method:'POST',headers:{authorization:'Bearer test-only-secret','content-type':'application/json'},body:JSON.stringify({title:'ข้อความเดิม',roles:['teacher'],sendAt:t-1000})}),env,{waitUntil(p){p.catch(()=>{});}});
 assert.equal(old.status,201);
 for(let i=0;i<30;i++){if(db.prepare('SELECT COUNT(*) n FROM deliveries').get().n)break;await new Promise(r=>setImmediate(r));}
 assert.deepEqual(db.prepare('SELECT subscription_id FROM deliveries').all().map(r=>r.subscription_id),[1]);

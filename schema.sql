@@ -55,3 +55,7 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 CREATE INDEX IF NOT EXISTS idx_messages_ref_time ON messages(ref, created_at, id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_notification_reply_request ON notifications(source) WHERE source GLOB 'reply:*';
+
+-- แอดมินเข้าผ่าน portal (system.banpadengschool.ac.th): session ผูก session portal (src/portal-auth.js สร้างอัตโนมัติ)
+CREATE TABLE IF NOT EXISTS notify_portal_sessions (
+  token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, parent_sid TEXT NOT NULL, expires_at INTEGER NOT NULL);
