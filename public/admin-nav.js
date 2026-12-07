@@ -31,7 +31,8 @@
  function viewport(){const v=window.visualViewport,height=v?.height||window.innerHeight,top=v?.offsetTop||0;value('--admin-vh',height+'px');const inset=Math.max(0,window.innerHeight-(height+top));value('--admin-keyboard-inset',inset+'px');value('--admin-vv-top',top+'px');
   // Keyboard open: pin the console to the visible area and free the space used by the bottom bar.
   const open=consolePage&&window.innerHeight-height>120;if(open!==keyboardOpen){keyboardOpen=open;document.documentElement.classList.toggle('admin-keyboard-open',open);if(open){const el=document.activeElement;if(el?.closest?.('.console-main'))requestAnimationFrame(()=>el.scrollIntoView?.({block:'center'}));}}
-  if(nav.offsetHeight>0)value('--admin-nav-height',nav.offsetHeight+'px');}
+  // แถบล่างลอยเหนือขอบจอ: เว้นที่ = ระยะจากขอบล่างถึงขอบบนของแถบ (รวมช่องว่างใต้แถบ)
+  if(nav.offsetHeight>0){const top=nav.getBoundingClientRect().top;value('--admin-nav-height',Math.round(top>0?Math.max(nav.offsetHeight,window.innerHeight-top-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--admin-keyboard-inset'))||0)):nav.offsetHeight)+'px');}}
  let scheduled=false;function scheduleViewport(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;viewport();});}
  viewport();window.addEventListener('resize',scheduleViewport);window.visualViewport?.addEventListener('resize',scheduleViewport);window.visualViewport?.addEventListener('scroll',scheduleViewport);
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(scheduleViewport).observe(nav);
